@@ -5,8 +5,8 @@ import io.eventuate.examples.tram.sagas.ordersandcustomers.customers.webapi.Crea
 import io.eventuate.examples.tram.sagas.ordersandcustomers.customers.webapi.CreateCustomerResponse;
 import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
 
-import javax.ws.rs.POST;
-import javax.ws.rs.Path;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
 
 @Path("/customers")
 @RegisterRestClient(configKey="customer-api")

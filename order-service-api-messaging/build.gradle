@@ -1,10 +1,10 @@
 plugins {
     id "io.quarkus" version "${quarkusVersion}"
-    id 'org.kordamp.gradle.jandex' version '0.6.0'
+    id 'org.kordamp.gradle.jandex'
 }
 
 dependencies {
-    compile project(":common")
+    api project(":common")
 
-    compile "io.eventuate.tram.core:eventuate-tram-commands"
+    api "io.eventuate.tram.core:eventuate-tram-commands"
 }

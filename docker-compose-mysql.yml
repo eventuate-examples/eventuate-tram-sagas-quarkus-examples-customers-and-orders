@@ -39,7 +39,7 @@ services:
       EVENTUATELOCAL_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
 
   zookeeper:
-    image: eventuateio/eventuate-zookeeper:$EVENTUATE_COMMON_VERSION
+    image: eventuateio/eventuate-zookeeper:${EVENTUATE_COMMON_ZOOKEEPER_VERSION}
     ports:
       - 2181:2181
     environment:
@@ -60,7 +60,7 @@ services:
       KAFKA_INTER_BROKER_LISTENER_NAME: LC
       KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
-      KAFKA_HEAP_OPTS: -Xmx192m
+      KAFKA_HEAP_OPTS: -Xmx256m
 
   mysql:
     image: eventuateio/eventuate-tram-sagas-mysql:$EVENTUATE_SAGA_VERSION

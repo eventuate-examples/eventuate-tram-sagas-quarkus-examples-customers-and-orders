@@ -16,7 +16,7 @@ services:
       EVENTUATEDATABASE: mssql
       QUARKUS_DATASOURCE_USERNAME: sa
       QUARKUS_DATASOURCE_PASSWORD: Eventuate123!
-      QUARKUS_DATASOURCE_JDBC_URL: jdbc:sqlserver://mssql:1433;databaseName=eventuate
+      QUARKUS_DATASOURCE_JDBC_URL: jdbc:sqlserver://mssql:1433;databaseName=eventuate;encrypt=true;trustServerCertificate=true
       EVENTUATELOCAL_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
 
 
@@ -36,11 +36,11 @@ services:
       EVENTUATEDATABASE: mssql
       QUARKUS_DATASOURCE_USERNAME: sa
       QUARKUS_DATASOURCE_PASSWORD: Eventuate123!
-      QUARKUS_DATASOURCE_JDBC_URL: jdbc:sqlserver://mssql:1433;databaseName=eventuate
+      QUARKUS_DATASOURCE_JDBC_URL: jdbc:sqlserver://mssql:1433;databaseName=eventuate;encrypt=true;trustServerCertificate=true
       EVENTUATELOCAL_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
 
   zookeeper:
-    image: eventuateio/eventuate-zookeeper:$EVENTUATE_COMMON_VERSION
+    image: eventuateio/eventuate-zookeeper:${EVENTUATE_COMMON_ZOOKEEPER_VERSION}
     ports:
       - 2181:2181
     environment:
@@ -61,7 +61,7 @@ services:
       KAFKA_INTER_BROKER_LISTENER_NAME: LC
       KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
-      KAFKA_HEAP_OPTS: -Xmx192m
+      KAFKA_HEAP_OPTS: -Xmx256m
 
   mssql:
     image: eventuateio/eventuate-tram-sagas-mssql:$EVENTUATE_SAGA_VERSION
@@ -76,11 +76,17 @@ services:
     ports:
       - "8099:8080"
     depends_on:
-      - mssql
-      - kafka
-      - zookeeper
+      # The mssql container serves connections while it is still running its schema scripts.
+      # The CDC caches the events table's primary key column on its first poll, so it must not
+      # start until 4.setup-db-id.sql has replaced the event_id primary key with the id column.
+      mssql:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+      zookeeper:
+        condition: service_started
     environment:
-      SPRING_DATASOURCE_URL: jdbc:sqlserver://mssql:1433;databaseName=eventuate
+      SPRING_DATASOURCE_URL: jdbc:sqlserver://mssql:1433;databaseName=eventuate;encrypt=true;trustServerCertificate=true
       SPRING_DATASOURCE_USERNAME: sa
       SPRING_DATASOURCE_PASSWORD: Eventuate123!
       SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.microsoft.sqlserver.jdbc.SQLServerDriver

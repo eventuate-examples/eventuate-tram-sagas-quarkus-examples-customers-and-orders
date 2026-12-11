@@ -7,9 +7,9 @@ import io.eventuate.examples.tram.sagas.ordersandcustomers.messaging.createorder
 import io.eventuate.tram.commands.consumer.CommandWithDestination;
 import io.eventuate.tram.events.publisher.ResultWithEvents;
 
-import javax.inject.Singleton;
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
+import jakarta.inject.Singleton;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 
 import static io.eventuate.tram.commands.consumer.CommandWithDestinationBuilder.send;
 

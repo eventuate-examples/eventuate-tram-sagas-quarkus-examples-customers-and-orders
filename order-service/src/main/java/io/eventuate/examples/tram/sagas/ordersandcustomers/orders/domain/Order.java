@@ -5,7 +5,7 @@ import io.eventuate.examples.tram.sagas.ordersandcustomers.commondomain.OrderSta
 import io.eventuate.examples.tram.sagas.ordersandcustomers.messaging.common.OrderDetails;
 import io.eventuate.tram.events.publisher.ResultWithEvents;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Collections;
 
 @Entity

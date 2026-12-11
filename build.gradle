@@ -1,6 +1,5 @@
 buildscript {
     repositories {
-        jcenter()
         mavenCentral()
     }
     dependencies {
@@ -8,23 +7,26 @@ buildscript {
     }
 }
 
+plugins {
+    id 'org.kordamp.gradle.jandex' version '2.3.0' apply false
+}
+
 
 apply plugin: 'docker-compose'
 
 subprojects {
 
-    apply plugin: "java"
+    apply plugin: "java-library"
 
     repositories {
         mavenCentral()
-        jcenter()
         eventuateMavenRepoUrl.split(',').each { repoUrl -> maven { url repoUrl } }
     }
 
     dependencies {
-        compile 'io.quarkus:quarkus-core'
-        compile 'io.quarkus.arc:arc'
-        compile 'io.quarkus:quarkus-arc-deployment'
+        api 'io.quarkus:quarkus-core'
+        api 'io.quarkus.arc:arc'
+        api 'io.quarkus:quarkus-arc-deployment'
 
         implementation enforcedPlatform("io.quarkus:quarkus-bom:${quarkusVersion}")
         implementation(platform("io.eventuate.platform:eventuate-platform-dependencies:$eventuatePlatformVersion"))
@@ -34,7 +36,8 @@ subprojects {
 
 dockerCompose {
     environment.put "EVENTUATE_MESSAGING_KAFKA_IMAGE_VERSION", eventuateMessagingKafkaImageVersion
-    environment.put "EVENTUATE_COMMON_VERSION", eventuateCommonImageVersion
+    environment.put "EVENTUATE_COMMON_DATABASE_VERSION", eventuateCommonDatabaseImageVersion
+    environment.put "EVENTUATE_COMMON_ZOOKEEPER_VERSION", eventuateCommonZookeeperImageVersion
     environment.put "EVENTUATE_CDC_VERSION", eventuateCdcImageVersion
     environment.put "EVENTUATE_SAGA_VERSION", eventuateTramSagasImageVersion
     environment.put "EVENTUATE_JAVA_BASE_IMAGE_VERSION", eventuateExamplesBaseImageVersion
@@ -70,5 +73,11 @@ dockerCompose {
         projectName = null
         useComposeFiles = ["docker-compose-postgres.yml"]
         startedServices = ["cdc-service"]
+    }
+}
+
+subprojects {
+    tasks.withType(Javadoc).configureEach {
+        dependsOn tasks.matching { it.name == 'jandex' }
     }
 }
